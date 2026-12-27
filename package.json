@@ -102,6 +102,7 @@
 		}
 	},
 	"scripts": {
+		"test": "npm run compile && mocha out/test/*.test.js",
 		"copy:dist": "copyfiles -f ./src/luamin.js ./out",
 		"vscode:prepublish": "npm run compile",
 		"compile": "npm run copy:dist && tsc -p ./",

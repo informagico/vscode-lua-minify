@@ -1,9 +1,8 @@
 import * as fs from 'fs'
 import * as vscode from 'vscode'
+import { minifyCode } from './minify'
 
-const luamin = require('luamin')
 const path = require('path')
-const luaformat = require('./luamin.js')
 const jschardet = require('jschardet')
 
 export function activate(context: vscode.ExtensionContext) {
@@ -87,40 +86,14 @@ export function activate(context: vscode.ExtensionContext) {
 
 export function deactivate() { }
 
-/**
- * Tries to return minified version of given Lua code
- *
- * @export
- * @param {string} luaCode Code to minify
- * @returns {string} Minified code
- */
-function minifyCode(code: string): string {
-	let luaCodeMin: string = ''
-
-	var flavour = vscode.workspace.getConfiguration('vscode-lua-minify').get('flavour', 'luamin')
-
-	switch (flavour) {
-		case "lua-format":
-			var renameVariables = vscode.workspace.getConfiguration('vscode-lua-minify').get('renameVariables', false)
-			var renameGlobals = vscode.workspace.getConfiguration('vscode-lua-minify').get('renameGlobals', false)
-			var solveMath = vscode.workspace.getConfiguration('vscode-lua-minify').get('solveMath', false)
-
-			const settings = {
-				RenameVariables: renameVariables,
-				RenameGlobals: renameGlobals,
-				SolveMath: solveMath
-			}
-
-			luaCodeMin = luaformat.Minify(code, settings)
-			luaCodeMin = luaCodeMin.replace("--discord.gg/boronide, code generated using luamin.js™\n\n\n\n", "")
-			break;
-
-		default:
-			luaCodeMin = luamin.minify(code)
-			break;
-	}
-
-	return luaCodeMin
+function minifyWithWorkspaceSettings(code: string): string {
+	const config = vscode.workspace.getConfiguration('vscode-lua-minify')
+	return minifyCode(code, {
+		flavour: config.get('flavour', 'luamin'),
+		renameVariables: config.get('renameVariables', false),
+		renameGlobals: config.get('renameGlobals', false),
+		solveMath: config.get('solveMath', false)
+	})
 }
 
 /**
@@ -145,7 +118,7 @@ function minifyFileAndSave(file: vscode.Uri | undefined, createMinFile: boolean 
 
 	let luaCodeMin = ''
 	try {
-		luaCodeMin = minifyCode(fileContent.toString(encoding ? encoding.encoding : 'utf8'))
+		luaCodeMin = minifyWithWorkspaceSettings(fileContent.toString(encoding ? encoding.encoding : 'utf8'))
 	} catch (error) {
 		vscode.window.showErrorMessage('' + error)
 		return
@@ -178,7 +151,7 @@ function minifySelectedTextAndSave(): void {
 	let luaCodeMin = '';
 
 	try {
-		luaCodeMin = minifyCode(selection.text)
+		luaCodeMin = minifyWithWorkspaceSettings(selection.text)
 	} catch (error) {
 		vscode.window.showErrorMessage('' + error)
 		return
