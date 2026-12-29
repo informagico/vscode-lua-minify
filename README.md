@@ -33,12 +33,12 @@ Open a Lua or Luau file, launch the Command Palette (`Ctrl+Shift+P` on Windows a
 | `Lua Minify: Minify (current file)` | Minify the active file in place. |
 | `Lua Minify: Minify (workspace)` | Minify Lua and Luau files across the workspace in place. |
 | `Lua Minify: Minify selection` | Replace the selected editor text with its minified equivalent. |
-| `Lua Minify: Generate .min file (current file)` | Create a minified copy of the active file in the same directory. |
+| `Lua Minify: Generate .min file (current file)` | Create a minified copy of the active file in the configured output directory. |
 | `Lua Minify: Generate .min file (workspace)` | Create minified copies of Lua and Luau files across the workspace. |
 
 Workspace commands search recursively for `.lua` and `.luau` files and automatically skip existing `.min.lua` files. Additional exclusions can be configured through `vscode-lua-minify.excludeGlobs`.
 
-File and workspace commands read the saved contents of files from disk. Save your changes before running them. The generator creates or updates the corresponding `.min.lua` file alongside each source file, for example `main.lua` becomes `main.min.lua`.
+File and workspace commands read the saved contents of files from disk. Save your changes before running them. By default, the generator creates or updates the corresponding `.min.lua` file alongside each source file, for example `main.lua` becomes `main.min.lua`.
 
 ### Minification example
 
@@ -66,6 +66,7 @@ Open the VS Code Settings editor and search for `Lua Minify`, or edit the user o
 | `vscode-lua-minify.renameGlobals` | `false` | Rename global variables when using `lua-format` with `renameVariables` enabled. |
 | `vscode-lua-minify.solveMath` | `false` | Simplify constant arithmetic expressions when using `lua-format`. |
 | `vscode-lua-minify.excludeGlobs` | `[]` | Glob patterns for files and directories to skip when running workspace commands. |
+| `vscode-lua-minify.outputDirectory` | `""` | Directory for generated `.min.lua` copies. An empty value writes next to each source file. |
 
 ### Minification engines
 
@@ -114,6 +115,22 @@ Use `excludeGlobs` to preserve specific files or directories when minifying a wo
 ```
 
 This example skips files named `config.lua` and Lua or Luau files under `vendor` or `tests` directories throughout the workspace.
+
+### Choosing an output directory
+
+Set `outputDirectory` to keep generated copies in a separate directory.
+
+```json
+{
+  "vscode-lua-minify.outputDirectory": "minified/"
+}
+```
+
+Relative paths are resolved from the workspace folder containing the source file, or from the source file's directory when it is outside a workspace. The source folder structure is preserved below the output directory. For example, `src/main.lua` produces `minified/src/main.min.lua`.
+
+Workspace settings can select directories inside the source workspace. Use your personal User Settings for an absolute or parent-relative path outside that workspace.
+
+Lua Minify requires a trusted workspace for file operations. It rejects linked source files and linked paths within the output directory to avoid writing through filesystem links. Workspace generation stops before writing if two source files would produce the same destination.
 
 ## Development and testing
 
