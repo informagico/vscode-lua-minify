@@ -1,25 +1,56 @@
+name: Publish pre-release
+
 on:
   push:
     branches:
       - pre-release
   workflow_dispatch:
 
-jobs:
-  release:
-    runs-on: ubuntu-latest
+permissions:
+  contents: read
 
+jobs:
+  package:
+    if: github.ref == 'refs/heads/pre-release'
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 20
-          registry-url: https://registry.npmjs.org/
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
 
       - name: Install the dependencies
-        run: npm i
+        run: npm ci
 
-      - name: Install vsce
-        run: npm i -g @vscode/vsce
+      - name: Package the pre-release extension
+        run: npx --yes --ignore-scripts @vscode/vsce@4.1.1 package --pre-release --out lua-minify.vsix
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: marketplace-vsix
+          path: lua-minify.vsix
+          if-no-files-found: error
+
+  release:
+    needs: package
+    runs-on: ubuntu-latest
+    environment: marketplace-pre-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: marketplace-vsix
+          path: release
 
       - name: Publish
-        run: vsce publish -p ${{ secrets.VSCE_TOKEN }} --pre-release
+        run: npx --yes --ignore-scripts @vscode/vsce@4.1.1 publish --oidc --pre-release --packagePath release/lua-minify.vsix

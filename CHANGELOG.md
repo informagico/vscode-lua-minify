@@ -1,5 +1,14 @@
 # Change Log
 
+## [1.8.0] - 2026-12-29
+
+- Added `vscode-lua-minify.outputDirectory` to generate `.min.lua` files in a configurable directory while preserving the source folder structure (#17, #44).
+- Strengthened file security by constraining workspace-configured output paths, rejecting linked sources and destinations, detecting output collisions, and replacing files atomically.
+- Updated development dependencies to address security advisories in cross-spawn, brace-expansion, serialize-javascript, minimatch, glob, and js-yaml (#39–#43).
+- Upgraded Mocha to version 12 and kept the extension integration tests compatible with VS Code 1.94.2. Added tests for output directories and filesystem safety.
+- Refreshed the README with new Marketplace badges, command documentation, configuration examples, and development instructions.
+- Migrated stable and pre-release publishing to OIDC Trusted Publishing with branch-restricted environments, separate packaging and publishing jobs, and pinned GitHub Actions.
+
 ## [1.6.2] - 2026-12-29
 
 - Fix: update picomatch and minimatch development dependencies.
