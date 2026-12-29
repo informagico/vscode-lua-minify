@@ -22,6 +22,12 @@
 	"engines": {
 		"vscode": "^1.94.0"
 	},
+	"capabilities": {
+		"untrustedWorkspaces": {
+			"supported": false,
+			"description": "Lua Minify reads and writes source files and generated output on disk. A trusted workspace is required."
+		}
+	},
 	"keywords": [
 		"minifier",
 		"formatter",
@@ -100,8 +106,9 @@
 				},
 				"vscode-lua-minify.outputDirectory": {
 					"type": "string",
+					"scope": "resource",
 					"default": "",
-					"description": "Directory where generated .min.lua files are written. Relative paths are resolved from the workspace folder containing the source file; absolute paths are used as-is. Leave empty to write next to the source file."
+					"description": "Directory where generated .min.lua files are written. Relative paths are resolved from the source workspace folder or the source file's directory. Workspace settings must stay inside the source workspace. Use User Settings for external paths. Leave empty to write next to the source file."
 				}
 			}
 		}
@@ -124,8 +131,8 @@
 		"@types/vscode": "^1.94.0",
 		"@vscode/test-electron": "^2.5.2",
 		"copyfiles": "^2.4.1",
-		"glob": "^11.1.0",
-		"mocha": "^10.7.3",
+		"glob": "^15.0.19",
+		"mocha": "^12.0.3",
 		"tslint": "^6.1.3",
 		"typescript": "^5.6.2"
 	},

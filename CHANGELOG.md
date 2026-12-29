@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 - Feature: add `vscode-lua-minify.outputDirectory` to write generated `.min.lua` files to a separate folder (#17).
+- Security: constrain workspace-configured output directories, reject linked source and destination paths, and detect conflicting destinations before generating workspace copies.
 
 ## [1.6.2] - 2026-12-29
 
