@@ -9,10 +9,10 @@ This extension helps you to minify on-the-fly any Lua source file.
 ## Feature
 
 - [x] Minify the whole file
-- [x] Minify all files in current folder
+- [x] Minify all Lua and Luau files in the workspace
 - [x] Minify selected code
 - [x] Generate minified .min.lua file
-- [x] Generate minified .min.lua for all files in current folder
+- [x] Generate minified .min.lua for all Lua and Luau files in the workspace
 
 ## Usage
 
@@ -22,11 +22,11 @@ Use the command *`Lua Minify: Minify (current file)`* to process current file
 
 Use the command *`Lua Minify: Minify Selection`* to process current selection
 
-Use the command *`Lua Minify: Minify (workspace)`* to process all files in current file folder
+Use the command *`Lua Minify: Minify (workspace)`* to process all Lua and Luau files in the workspace
 
 Use the command *`Lua Minify: Generate .min file (current file)`* to process current open file and create a minified separate version
 
-Use the command *`Lua Minify: Generate .min file (workspace)`* to process current open file and create a minified separate version
+Use the command *`Lua Minify: Generate .min file (workspace)`* to create minified copies of the Lua and Luau files in the workspace
 
 ## Settings
 
@@ -61,6 +61,15 @@ Here an example of `settings.json` file:
 ## Contributions
 
 Feel free to contribute improving this extension and [let me know](https://github.com/informagico/vscode-lua-minify/issues) if you find a bug.
+
+Run the unit and VS Code integration tests with:
+
+```sh
+npm ci
+npm test
+```
+
+The first integration test run downloads VS Code 1.94.2 to `.vscode-test` and opens a temporary test workspace. On a headless Linux machine, run `xvfb-run -a npm test`.
 
 ---
 
