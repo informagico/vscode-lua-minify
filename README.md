@@ -62,7 +62,7 @@ Here an example of `settings.json` file:
 
 Feel free to contribute improving this extension and [let me know](https://github.com/informagico/vscode-lua-minify/issues) if you find a bug.
 
-Run the unit and VS Code integration tests with:
+Use Node.js 22.12 or newer to run the unit and VS Code integration tests:
 
 ```sh
 npm ci
