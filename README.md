@@ -42,6 +42,15 @@ An example of the newly added feature:
 ]
 ```
 
+**To write generated `.min.lua` files into a separate folder, set `vscode-lua-minify.outputDirectory`.**
+Relative paths are resolved from the workspace folder containing the source file; absolute paths are used as-is. The source folder structure is preserved below the output directory to avoid name collisions. Leave it empty (default) to keep the previous behaviour of writing next to the source file.
+
+```json
+"vscode-lua-minify.outputDirectory": "minified/"
+```
+
+With the setting above, `src/main.lua` produces `minified/src/main.min.lua`. Without workspace folders, a relative output directory is resolved from the source file's own directory.
+
 **From `0.7.0` new settings has been added to support multiple functionalities.**
 
 - `flavour`: Identify which package is going to be used to minify the code. Possible values: "luamin" (default), "lua-format" [`lua-format` supports Luau]

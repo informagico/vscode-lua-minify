@@ -18,12 +18,17 @@ describe('Lua Minify commands', () => {
 		config = vscode.workspace.getConfiguration('vscode-lua-minify')
 		await config.update('flavour', 'luamin', vscode.ConfigurationTarget.Workspace)
 		await config.update('excludeGlobs', [], vscode.ConfigurationTarget.Workspace)
+		await config.update('outputDirectory', undefined, vscode.ConfigurationTarget.Workspace)
 	})
 
 	afterEach(async () => {
 		await vscode.workspace.saveAll(false)
 		await vscode.commands.executeCommand('workbench.action.closeAllEditors')
 		await fs.promises.rm(testFolder, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+		const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath
+		if (workspaceRoot) {
+			await fs.promises.rm(path.join(workspaceRoot, 'minified'), { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+		}
 	})
 
 	function writeFile(relativePath: string, contents = source): string {
@@ -139,5 +144,55 @@ describe('Lua Minify commands', () => {
 		await execute('minifyLuaWorkspace')
 
 		assert.equal(readFile(file), 'local value=1;value+=2;return value')
+	})
+
+	it('writes a minified copy to outputDirectory', async () => {
+		const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath
+		assert.ok(workspaceRoot)
+		await config.update('outputDirectory', 'minified', vscode.ConfigurationTarget.Workspace)
+		const file = writeFile('current.lua')
+		await openFile(file)
+
+		await execute('createMinifiedFile')
+
+		assert.equal(readFile(file), source)
+		assert.equal(fs.existsSync(path.join(testFolder, 'current.min.lua')), false)
+		assert.equal(
+			readFile(path.join(workspaceRoot, 'minified', path.basename(testFolder), 'current.min.lua')),
+			minified
+		)
+	})
+
+	it('preserves folder structure when generating workspace copies into outputDirectory', async () => {
+		const workspaceRoot = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath
+		assert.ok(workspaceRoot)
+		await config.update('outputDirectory', 'minified/', vscode.ConfigurationTarget.Workspace)
+		const root = writeFile('main.lua')
+		const nested = writeFile('nested/other.lua')
+		const existing = writeFile('nested/already.min.lua')
+		const testName = path.basename(testFolder)
+
+		await execute('createMinifiedFileWorkspace')
+		await execute('createMinifiedFileWorkspace')
+
+		for (const original of [root, nested, existing]) {
+			assert.equal(readFile(original), source, original)
+		}
+		assert.equal(readFile(path.join(workspaceRoot, 'minified', testName, 'main.min.lua')), minified)
+		assert.equal(readFile(path.join(workspaceRoot, 'minified', testName, 'nested', 'other.min.lua')), minified)
+		assert.equal(fs.existsSync(path.join(workspaceRoot, 'minified', testName, 'nested', 'already.min.min.lua')), false)
+		assert.equal(fs.existsSync(path.join(workspaceRoot, 'minified', 'minified', 'main.min.lua')), false)
+	})
+
+	it('supports an absolute outputDirectory', async () => {
+		const absoluteOutput = path.join(testFolder, 'out', 'minified')
+		await config.update('outputDirectory', absoluteOutput, vscode.ConfigurationTarget.Workspace)
+		const file = writeFile('nested/current.lua')
+		await openFile(file)
+
+		await execute('createMinifiedFile')
+
+		assert.equal(readFile(file), source)
+		assert.equal(readFile(path.join(absoluteOutput, path.basename(testFolder), 'nested', 'current.min.lua')), minified)
 	})
 })

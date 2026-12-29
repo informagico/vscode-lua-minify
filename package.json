@@ -97,6 +97,11 @@
 					"type": "array",
 					"default": [],
 					"description": "An array of GlobPattern to exclude from search."
+				},
+				"vscode-lua-minify.outputDirectory": {
+					"type": "string",
+					"default": "",
+					"description": "Directory where generated .min.lua files are written. Relative paths are resolved from the workspace folder containing the source file; absolute paths are used as-is. Leave empty to write next to the source file."
 				}
 			}
 		}

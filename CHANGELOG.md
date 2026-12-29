@@ -1,5 +1,9 @@
 # Change Log
 
+## [Unreleased]
+
+- Feature: add `vscode-lua-minify.outputDirectory` to write generated `.min.lua` files to a separate folder (#17).
+
 ## [1.6.2] - 2026-12-29
 
 - Fix: update picomatch and minimatch development dependencies.

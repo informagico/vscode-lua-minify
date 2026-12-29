@@ -1,6 +1,7 @@
 import * as fs from 'fs'
 import * as vscode from 'vscode'
 import { minifyCode } from './minify'
+import { getMinifiedFilePath } from './output'
 
 const path = require('path')
 const jschardet = require('jschardet')
@@ -125,8 +126,17 @@ function minifyFileAndSave(file: vscode.Uri | undefined, createMinFile: boolean 
 	}
 
 	if (createMinFile) {
-		const newFileName = path.format({ ...path.parse(file.fsPath), base: '', ext: '.min.lua' })
-		fs.writeFileSync(newFileName, luaCodeMin)
+		const config = vscode.workspace.getConfiguration('vscode-lua-minify')
+		const outputDirectory = config.get<string>('outputDirectory', '')
+		const workspaceFolders = (vscode.workspace.workspaceFolders ?? []).map(folder => folder.uri.fsPath)
+		const newFileName = getMinifiedFilePath(file.fsPath, outputDirectory, workspaceFolders)
+
+		try {
+			fs.mkdirSync(path.dirname(newFileName), { recursive: true })
+			fs.writeFileSync(newFileName, luaCodeMin)
+		} catch (error) {
+			vscode.window.showErrorMessage('' + error)
+		}
 	}
 	else {
 		fs.writeFileSync(file.fsPath, luaCodeMin)
