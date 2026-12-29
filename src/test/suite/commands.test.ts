@@ -7,24 +7,33 @@ const source = 'return   42 -- note\n'
 const minified = 'return 42'
 const commandPrefix = 'vscode-lua-minify.'
 
-describe('Lua Minify commands', () => {
+export async function run(): Promise<void> {
 	let testFolder: string
 	let config: vscode.WorkspaceConfiguration
+	let passed = 0
 
-	beforeEach(async () => {
-		const workspace = vscode.workspace.workspaceFolders?.[0]
-		assert.ok(workspace, 'Extension tests require a temporary workspace')
-		testFolder = fs.mkdtempSync(path.join(workspace.uri.fsPath, 'command-'))
+	const workspace = vscode.workspace.workspaceFolders?.[0]
+	assert.ok(workspace, 'Extension tests require a temporary workspace')
+	const workspacePath = workspace.uri.fsPath
+
+	async function test(name: string, runTest: () => Promise<void>): Promise<void> {
+		testFolder = fs.mkdtempSync(path.join(workspacePath, 'command-'))
 		config = vscode.workspace.getConfiguration('vscode-lua-minify')
-		await config.update('flavour', 'luamin', vscode.ConfigurationTarget.Workspace)
-		await config.update('excludeGlobs', [], vscode.ConfigurationTarget.Workspace)
-	})
-
-	afterEach(async () => {
-		await vscode.workspace.saveAll(false)
-		await vscode.commands.executeCommand('workbench.action.closeAllEditors')
-		await fs.promises.rm(testFolder, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
-	})
+		try {
+			await config.update('flavour', 'luamin', vscode.ConfigurationTarget.Workspace)
+			await config.update('excludeGlobs', [], vscode.ConfigurationTarget.Workspace)
+			await runTest()
+		} catch (error) {
+			console.error(`Failed: ${name}`)
+			throw error
+		} finally {
+			await vscode.workspace.saveAll(false)
+			await vscode.commands.executeCommand('workbench.action.closeAllEditors')
+			await fs.promises.rm(testFolder, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
+		}
+		passed++
+		console.log(`  PASS ${name}`)
+	}
 
 	function writeFile(relativePath: string, contents = source): string {
 		const file = path.join(testFolder, relativePath)
@@ -46,14 +55,16 @@ describe('Lua Minify commands', () => {
 		return vscode.commands.executeCommand(commandPrefix + command)
 	}
 
-	it('minifies the current file', async () => {
+	console.log('Lua Minify commands')
+
+	await test('minifies the current file', async () => {
 		const file = writeFile('current.lua')
 		await openFile(file)
 		await execute('minifyLuaFile')
 		assert.equal(readFile(file), minified)
 	})
 
-	it('creates a minified copy of the current file', async () => {
+	await test('creates a minified copy of the current file', async () => {
 		const file = writeFile('current.lua')
 		await openFile(file)
 		await execute('createMinifiedFile')
@@ -61,7 +72,7 @@ describe('Lua Minify commands', () => {
 		assert.equal(readFile(path.join(testFolder, 'current.min.lua')), minified)
 	})
 
-	it('minifies only the selected text', async () => {
+	await test('minifies only the selected text', async () => {
 		const file = writeFile('selection.lua', '-- first\nreturn   42 -- note\n-- last')
 		const editor = await openFile(file)
 		editor.selection = new vscode.Selection(1, 0, 1, editor.document.lineAt(1).text.length)
@@ -71,7 +82,7 @@ describe('Lua Minify commands', () => {
 		assert.equal(editor.document.getText(), '-- first\nreturn 42\n-- last')
 	})
 
-	it('leaves invalid Lua files intact', async () => {
+	await test('leaves invalid Lua files intact', async () => {
 		const invalid = 'local = 1'
 		const file = writeFile('invalid.lua', invalid)
 		await openFile(file)
@@ -79,7 +90,7 @@ describe('Lua Minify commands', () => {
 		assert.equal(readFile(file), invalid)
 	})
 
-	it('minifies Lua files in the workspace while respecting excludeGlobs', async () => {
+	await test('minifies Lua files in the workspace while respecting excludeGlobs', async () => {
 		const globs = ['skip.lua', 'vendor/**']
 		await config.update('excludeGlobs', globs, vscode.ConfigurationTarget.Workspace)
 		const included = [writeFile('main.lua'), writeFile('nested/other.lua'), writeFile('luau.luau')]
@@ -102,7 +113,7 @@ describe('Lua Minify commands', () => {
 		assert.deepEqual(vscode.workspace.getConfiguration('vscode-lua-minify').get('excludeGlobs'), globs)
 	})
 
-	it('generates workspace copies without processing existing minified files', async () => {
+	await test('generates workspace copies without processing existing minified files', async () => {
 		const file = writeFile('main.lua')
 		const nested = writeFile('nested/other.lua')
 		const existing = writeFile('nested/already.min.lua')
@@ -121,7 +132,7 @@ describe('Lua Minify commands', () => {
 		}
 	})
 
-	it('respects excludeGlobs when generating workspace copies', async () => {
+	await test('respects excludeGlobs when generating workspace copies', async () => {
 		await config.update('excludeGlobs', ['skip.lua'], vscode.ConfigurationTarget.Workspace)
 		writeFile('main.lua')
 		writeFile('skip.lua')
@@ -132,7 +143,7 @@ describe('Lua Minify commands', () => {
 		assert.equal(fs.existsSync(path.join(testFolder, 'skip.min.lua')), false)
 	})
 
-	it('uses lua-format for Luau files when configured', async () => {
+	await test('uses lua-format for Luau files when configured', async () => {
 		await config.update('flavour', 'lua-format', vscode.ConfigurationTarget.Workspace)
 		const file = writeFile('script.luau', 'local value = 1\nvalue += 2\nreturn value')
 
@@ -140,4 +151,6 @@ describe('Lua Minify commands', () => {
 
 		assert.equal(readFile(file), 'local value=1;value+=2;return value')
 	})
-})
+
+	console.log(`  ${passed} passing`)
+}
