@@ -2,6 +2,7 @@ import { strict as assert } from 'assert'
 import * as fs from 'fs'
 import * as os from 'os'
 import * as path from 'path'
+import { afterEach, beforeEach, describe, it } from 'node:test'
 import { getSafeSourcePath, resolveMinifiedOutput, writeMinifiedOutput } from '../output'
 
 const workspace = path.resolve('workspace')
@@ -134,7 +135,7 @@ describe('filesystem output security', () => {
 		assert.equal(fs.readFileSync(protectedFile, 'utf8'), 'protected')
 	})
 
-	it('rejects symbolic-link destinations without modifying the linked file', function () {
+	it('rejects symbolic-link destinations without modifying the linked file', context => {
 		const protectedFile = path.join(outside, 'protected.lua')
 		fs.writeFileSync(protectedFile, 'protected')
 		const output = resolveMinifiedOutput(source, 'minified', [sourceRoot], true)
@@ -143,7 +144,8 @@ describe('filesystem output security', () => {
 			fs.symlinkSync(protectedFile, output.filePath, 'file')
 		} catch (error) {
 			if (process.platform === 'win32' && (error as NodeJS.ErrnoException).code === 'EPERM') {
-				this.skip()
+				context.skip('Creating file symbolic links requires Windows developer mode or elevated privileges.')
+				return
 			}
 			throw error
 		}

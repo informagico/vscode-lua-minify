@@ -1,5 +1,10 @@
 # Change Log
 
+## [Unreleased]
+
+- Migrated unit tests to the built-in Node.js test runner to remove vulnerable indirect dependencies used by Mocha.
+- Updated development dependencies to resolve remaining npm audit findings.
+
 ## [1.8.0] - 2026-12-29
 
 - Added `vscode-lua-minify.outputDirectory` to generate `.min.lua` files in a configurable directory while preserving the source folder structure (#17, #44).

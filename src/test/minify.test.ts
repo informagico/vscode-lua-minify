@@ -1,4 +1,5 @@
 import { strict as assert } from 'assert'
+import { describe, it } from 'node:test'
 import { minifyCode } from '../minify'
 
 const local = 'local greeting = "hello" -- note\nreturn greeting'
