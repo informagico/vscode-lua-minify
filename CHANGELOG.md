@@ -1,5 +1,12 @@
 # Change Log
 
+## [1.6.2] - 2026-12-29
+
+- Fix: update picomatch and minimatch development dependencies.
+- Fix: restrict workspace minification and generation to Lua and Luau source files while respecting exclusions.
+- Fix: wait for selection minification to complete.
+- Tests: add unit tests for both minification engines and Luau, VS Code command integration tests, and CI for pull requests.
+
 ## [1.6.1] - 2025-11-20
 
 - Fix: update dependencies

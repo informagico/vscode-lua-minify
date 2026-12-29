@@ -44,7 +44,7 @@ export function activate(context: vscode.ExtensionContext) {
 	//  * Minify the selected document text
 	//  */
 	let minifyLuaSelection = vscode.commands.registerCommand('vscode-lua-minify.minifyLuaSelection', () => {
-		minifySelectedTextAndSave();
+		return minifySelectedTextAndSave()
 	})
 
 	context.subscriptions.push(minifyLuaSelection)
@@ -137,7 +137,7 @@ function minifyFileAndSave(file: vscode.Uri | undefined, createMinFile: boolean 
  * Replace currently selected text with its minified version
  * @returns 
  */
-function minifySelectedTextAndSave(): void {
+function minifySelectedTextAndSave(): Thenable<boolean> | undefined {
 	let selection = getSelectedText()
 
 	if (selection === undefined ||
@@ -157,7 +157,7 @@ function minifySelectedTextAndSave(): void {
 		return
 	}
 
-	replaceSelectedText(selection.editor, selection.range, luaCodeMin)
+	return replaceSelectedText(selection.editor, selection.range, luaCodeMin)
 }
 
 /**
@@ -176,11 +176,11 @@ function getActiveFileUri(): vscode.Uri | undefined {
 }
 
 async function getLuaFilesInWorkspace(): Promise<vscode.Uri[] | undefined> {
-	var exludeGlobs = vscode.workspace.getConfiguration('vscode-lua-minify').get('excludeGlobs', []) as string[]
-	exludeGlobs.push('*.min.lua')
+	const config = vscode.workspace.getConfiguration('vscode-lua-minify')
+	const excludeGlobs = [...config.get<string[]>('excludeGlobs', []), '*.min.lua']
 
 	try {
-		return await vscode.workspace.findFiles('**/', `**/{${exludeGlobs.join()}}`)
+		return await vscode.workspace.findFiles('**/*.{lua,luau}', `**/{${excludeGlobs.join()}}`)
 	}
 	catch {
 		return undefined
@@ -234,7 +234,7 @@ function getSelectedRange(): { range: vscode.Range | undefined, editor: vscode.T
  * @param text Text to replace
  */
 function replaceSelectedText(editor: vscode.TextEditor, range: vscode.Range, text: string) {
-	editor.edit((editBuilder: vscode.TextEditorEdit) => {
+	return editor.edit((editBuilder: vscode.TextEditorEdit) => {
 		editBuilder.replace(range as vscode.Range, text)
 	})
 }

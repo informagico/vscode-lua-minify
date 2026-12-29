@@ -2,7 +2,7 @@
 	"name": "vscode-lua-minify",
 	"displayName": "Lua Minify",
 	"description": "Minify Lua source code",
-	"version": "1.6.1",
+	"version": "1.6.2",
 	"publisher": "informagico",
 	"author": {
 		"name": "Alessandro Magoga",
@@ -102,7 +102,9 @@
 		}
 	},
 	"scripts": {
-		"test": "npm run compile && mocha out/test/*.test.js",
+		"test": "npm run compile && npm run test:unit && npm run test:extension",
+		"test:unit": "mocha out/test/*.test.js",
+		"test:extension": "node out/test/runExtensionTests.js",
 		"copy:dist": "copyfiles -f ./src/luamin.js ./out",
 		"vscode:prepublish": "npm run compile",
 		"compile": "npm run copy:dist && tsc -p ./",
@@ -115,6 +117,7 @@
 		"@types/mocha": "^10.0.8",
 		"@types/node": "^22.7.4",
 		"@types/vscode": "^1.94.0",
+		"@vscode/test-electron": "^2.5.2",
 		"copyfiles": "^2.4.1",
 		"glob": "^11.1.0",
 		"mocha": "^10.7.3",

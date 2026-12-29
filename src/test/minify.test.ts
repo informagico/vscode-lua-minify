@@ -49,3 +49,11 @@ describe('workspace options', () => {
 		assert.equal(minifyCode(code, { flavour }), 'return 2+3*4')
 	})
 })
+
+describe('Luau syntax', () => {
+	it('preserves compound assignment in lua-format', () => {
+		const code = 'local value = 1\nvalue += 2\nreturn value'
+		assert.equal(minifyCode(code, { flavour: 'lua-format' }), 'local value=1;value+=2;return value')
+		assert.throws(() => minifyCode(code, { flavour: 'luamin' }))
+	})
+})
