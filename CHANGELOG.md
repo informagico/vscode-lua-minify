@@ -1,9 +1,9 @@
 # Change Log
 
-## [Unreleased]
+## [1.8.1] - 2026-12-29
 
-- Migrated unit tests to the built-in Node.js test runner to remove vulnerable indirect dependencies used by Mocha.
-- Updated development dependencies to resolve remaining npm audit findings.
+- Migrated unit tests to the built-in Node.js test runner, removing Mocha and its vulnerable indirect `glob` and `minimatch` dependencies.
+- Updated indirect development dependencies `diff` to 4.0.4 and `semver` to 5.7.3, resolving the remaining npm audit findings.
 
 ## [1.8.0] - 2026-12-29
 
